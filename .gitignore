@@ -1,0 +1,5 @@
+.DS_Store
+Thumbs.db
+*.zip
+pe-quiz-backup-*.json
+node_modules/

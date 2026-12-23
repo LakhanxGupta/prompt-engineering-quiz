@@ -1,0 +1,12 @@
+{
+  "name": "prompt-engineering-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice quiz for SCSE4041 Prompt Engineering",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js",
+    "phone": "node serve.js --lan",
+    "build": "node build.js"
+  }
+}
