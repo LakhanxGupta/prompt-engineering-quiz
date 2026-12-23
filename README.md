@@ -2,14 +2,14 @@
 
 A practice quiz for the Prompt Engineering end-term exam, with explanations, covering Modules I–IV.
 
-The default **short set of 538 questions** covers each idea once. The **full set of 1,238** is one tap away for finer detail.
+The default **short set of 483 questions** covers each idea once, with wrong options that take real course knowledge to rule out. The **full set of 1,238** is one tap away for finer detail.
 
 | Module | Short set | Full set |
 |---|---|---|
-| I. Introduction to Prompt Engineering | 135 | 314 |
-| II. Advanced Prompting Techniques | 133 | 275 |
-| III. Practical Applications, Ethics and Security | 114 | 300 |
-| IV. Tools, Platforms and Agents | 156 | 349 |
+| I. Introduction to Prompt Engineering | 128 | 314 |
+| II. Advanced Prompting Techniques | 116 | 275 |
+| III. Practical Applications, Ethics and Security | 107 | 300 |
+| IV. Tools, Platforms and Agents | 132 | 349 |
 
 > The new questions and explanations have not been reviewed by faculty. If one disagrees with your course notes, go with the notes, and please open an issue.
 
@@ -46,7 +46,7 @@ Then open http://localhost:8766.
 
 Pick a module and a set, then press **Start quiz**.
 
-1. **Short set** (538): start here.
+1. **Short set** (483): start here.
 2. **Full set** (1,238): finer detail, if you have time.
 3. **Original bank** (200): only the course's practice questions.
 
