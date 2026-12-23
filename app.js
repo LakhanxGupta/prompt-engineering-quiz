@@ -50,7 +50,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const typeLabel = { msq: 'Multiple answers', mcq: 'Single answer', tf: 'True / False' };
   const typeHint = { msq: 'Select all options that apply. Partial marks if you pick only correct ones; any wrong pick scores 0.', mcq: 'Choose one option.', tf: 'Choose True or False.' };
-  const sourceName = s => s === 'bank' ? 'Bank' : s === 'merged' ? 'Combined' : 'New';
+  const sourceName = s => s === 'bank' ? 'Bank' : s === 'merged' ? 'Revised' : 'New';
   const fmtDate = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   let toastTimer;
