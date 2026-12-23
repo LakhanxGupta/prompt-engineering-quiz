@@ -12,6 +12,7 @@ const FILES = {
   'app.js': 'text/javascript; charset=utf-8',
   'questions.js': 'text/javascript; charset=utf-8',
   'style.css': 'text/css; charset=utf-8',
+  'mine.js': 'text/javascript; charset=utf-8',
   'icon.png': 'image/png',
 };
 const lan = process.argv.includes('--lan');
@@ -20,8 +21,10 @@ const port = Number(process.env.PORT) || 8766;
 http.createServer((req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';
   if (!Object.prototype.hasOwnProperty.call(FILES, name)) { res.writeHead(404).end('Not found'); return; }
-  res.writeHead(200, { 'Content-Type': FILES[name], 'Cache-Control': 'no-cache' });
-  fs.createReadStream(path.join(__dirname, name)).pipe(res);
+  fs.readFile(path.join(__dirname, name), (err, body) => {
+    if (err) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': FILES[name], 'Cache-Control': 'no-cache' }).end(body);
+  });
 }).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`Open http://localhost:${port}`);
   if (!lan) return;

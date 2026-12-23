@@ -50,6 +50,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const typeLabel = { msq: 'Multiple answers', mcq: 'Single answer', tf: 'True / False' };
   const typeHint = { msq: 'Select all options that apply. Partial marks if you pick only correct ones; any wrong pick scores 0.', mcq: 'Choose one option.', tf: 'Choose True or False.' };
+  const sourceName = s => s === 'bank' ? 'Bank' : s === 'merged' ? 'Combined' : 'New';
   const fmtDate = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   let toastTimer;
@@ -121,10 +122,16 @@
 
   // ---------- views ----------
   const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
-  const pickSet = { mod: 'all', src: 'all' };
-  const setIds = () => QS.filter(q => (pickSet.mod === 'all' || q.week === +pickSet.mod) && (pickSet.src === 'all' || (pickSet.src === 'core' ? q.core : q.source === pickSet.src))).map(q => q.id);
-  const setLabel = () => [pickSet.mod === 'all' ? '' : `Module ${ROMAN[pickSet.mod]}`, pickSet.src === 'core' ? 'Core new' : pickSet.src === 'new' ? 'New questions' : pickSet.src === 'bank' ? 'Original bank' : ''].filter(Boolean).join(', ');
+  const pickSet = { mod: 'all', src: 'short', skip: 'yes' };
+  // mine.js (optional, not in the repository) lists ids this user already knows.
+  const KNOWN = new Set(window.KNOWN || []);
+  const inSet = (q, src) => src === 'short' ? q.short : src === 'bank' ? q.source === 'bank' : q.source !== 'merged';
+  const gotRight = id => { const r = lastResult(id); return KNOWN.has(id) || !!(r && r.score === 1); };
+  const setIds = () => QS.filter(q => (pickSet.mod === 'all' || q.week === +pickSet.mod) && inSet(q, pickSet.src) && !(pickSet.skip === 'yes' && gotRight(q.id))).map(q => q.id);
+  const setLabel = () => [pickSet.mod === 'all' ? '' : `Module ${ROMAN[pickSet.mod]}`, pickSet.src === 'all' ? 'Full set' : pickSet.src === 'bank' ? 'Original bank' : ''].filter(Boolean).join(', ');
+  const countOf = src => QS.filter(q => inSet(q, src)).length;
   function startSet() {
+    if (!setIds().length) { toast('Nothing left here: you have got them all right'); return; }
     const label = setLabel();
     newQuiz(label ? 'set' : 'full', setIds(), label);
   }
@@ -141,14 +148,15 @@
       <section class="hero">
         <div>
           <h1>Prompt Engineering</h1>
-          <p>SCSE4041 end-term practice: ${QS.length} questions across Modules I–IV, shuffled fresh for every quiz.</p>
+          <p>SCSE4041 end-term practice across Modules I–IV, shuffled fresh for every quiz. The short set covers each idea once.</p>
         </div>
         <button class="btn primary" id="start">Start quiz · ${setIds().length} questions</button>
       </section>
       ${chips('mod', [['all', 'All modules'], ...WEEKS.map(w => [String(w), `Module ${ROMAN[w]}`])])}
-      ${chips('src', [['all', 'All questions'], ['core', 'Core new'], ['new', 'All new'], ['bank', 'Original bank']])}
+      ${chips('src', [['short', `Short set (${countOf('short')})`], ['all', `Full set (${countOf('all')})`], ['bank', 'Original bank']])}
+      ${chips('skip', [['yes', 'Skip ones I got right'], ['no', 'Include them']])}
       <section class="stats">
-        <div class="card stat"><div class="num">${QS.length}</div><div class="lbl">Questions</div></div>
+        <div class="card stat"><div class="num">${countOf('short')}</div><div class="lbl">Short set</div></div>
         <div class="card stat"><div class="num">${full.length}</div><div class="lbl">Quizzes started</div></div>
         <div class="card stat"><div class="num">${best === null ? '—' : pct(best) + '%'}</div><div class="lbl">Best full score</div></div>
         <div class="card stat"><div class="num">${flags}</div><div class="lbl">Flagged to revise</div></div>
@@ -266,7 +274,7 @@
       <article class="card ${ans ? 'locked' : ''}">
         <div class="q-meta">
           <span class="q-num">Question ${cur.idx + 1} / ${s.total}</span>
-          <span class="tag">Module ${ROMAN[q.week]} · ${q.source === 'new' ? 'New' : 'Bank'} Q${q.n}</span>
+          <span class="tag">Module ${ROMAN[q.week]} · ${sourceName(q.source)} Q${q.n}</span>
           <span class="tag">${typeLabel[q.type]}</span>
         </div>
         <p class="q-text">${esc(q.q)}</p>
@@ -372,7 +380,7 @@
     return `
       <article class="card flag-card">
         <div class="q-meta">
-          <span class="tag">Module ${ROMAN[q.week]} · ${q.source === 'new' ? 'New' : 'Bank'} Q${q.n}</span><span class="tag">${typeLabel[q.type]}</span>${status}
+          <span class="tag">Module ${ROMAN[q.week]} · ${sourceName(q.source)} Q${q.n}</span><span class="tag">${typeLabel[q.type]}</span>${status}
           <span style="margin-left:auto"></span>
           <button class="btn small flag ${isFlagged(id) ? 'on' : ''}" data-flag="${id}">${isFlagged(id) ? '★ Flagged' : '☆ Flag'}</button>
         </div>
